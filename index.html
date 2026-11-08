@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wandel Log</title>
+    <link rel="stylesheet" href="styles.css?v=20261108-sticky-columns-3" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="topbar">
+        <div>
+          <p class="eyebrow">Wandeljournal</p>
+          <h1>Wandel Log</h1>
+        </div>
+      </div>
+
+      <div class="layout">
+        <section id="entry-form-panel" class="panel">
+          <h2 class="section-title">Nieuwe wandeling toevoegen</h2>
+          <p class="muted-note" style="margin-top: -8px; margin-bottom: 18px;">Nieuwe wandeldata vastleggen en opslaan.</p>
+
+          <div class="field">
+            <label for="type">Type</label>
+            <select id="type" autocomplete="off">
+              <option value="">Kies type</option>
+              <option value="regular">Reguliere wandeling</option>
+              <option value="speed">Speedwalk</option>
+            </select>
+          </div>
+
+          <div id="regular-form" class="tab-panel">
+
+            <div class="row two">
+              <div class="field">
+                <label for="date">Datum <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="date" type="text" inputmode="numeric" maxlength="10" pattern="\d{2}/\d{2}/\d{4}" placeholder="DD/MM/JJJJ" value="" required autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="route">Route <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="route" type="text" placeholder="Bijv. Hoevelaken – Terschuur – Zwartebroek" required autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="row three">
+              <div class="field">
+                <label for="distance">Afstand (km) <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="distance" type="number" min="0.01" step="0.01" value="" required autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="duration">Duur <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="duration" type="text" pattern="\d+[:.][0-5]\d([:.][0-5]\d)?" title="Uren:minuten met : of ., eventueel met seconden (bijvoorbeeld 3:04, 3.04 of 3:04:04)" value="" required autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="speed">Snelheid (km/u) <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="speed" type="number" step="0.01" value="" readonly aria-required="true" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="row three">
+              <div class="field">
+                <label for="avgHr">Gem. HR</label>
+                <input id="avgHr" type="number" value="" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="maxHr">Max HR</label>
+                <input id="maxHr" type="number" value="" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="cadence">Cadans</label>
+                <input id="cadence" type="text" value="" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="row three">
+              <div class="field">
+                <label for="clothing">Kleding</label>
+                <input id="clothing" type="text" value="" placeholder="Werkkleding / fleece / shorts" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="foodBefore">Voeding vooraf</label>
+                <input id="foodBefore" type="text" value="" placeholder="2 bolletjes Nutella, koffie, water" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="foodDuring">Voeding tijdens</label>
+                <input id="foodDuring" type="text" value="" placeholder="Eiwitreep, Powerade, banaan, water" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="row two">
+              <div class="field">
+                <label for="shoes">Schoenen</label>
+                <input id="shoes" type="text" value="" placeholder="Mammut / Bellavista / Saucony Ride 16" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="feet">Voeten / kuiten</label>
+                <input id="feet" type="text" value="" placeholder="Voeten oké, lichte kuitspanning" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="row two">
+              <div class="field">
+                <label for="character">Karakter / bijzonder</label>
+                <input id="character" type="text" value="" placeholder="Eerste serieuze log na Manaslu" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="notes">Opmerkingen</label>
+                <textarea id="notes" placeholder="Bijv. sociale wandeling, nieuwe zooltjes, zware klim, lange polderstrook, gevoelige voorvoet, etc." autocomplete="off"></textarea>
+              </div>
+            </div>
+
+          </div>
+
+          <div id="speed-form" class="tab-panel">
+            <div class="row two">
+              <div class="field">
+                <label for="speedDate">Datum <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="speedDate" type="text" inputmode="numeric" maxlength="10" pattern="\d{2}/\d{2}/\d{4}" placeholder="DD/MM/JJJJ" value="" required autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="speedRoute">Route <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="speedRoute" type="text" value="" placeholder="Bijv. Hoevelaken – Amersfoort-Vathorst" required autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="row three">
+              <div class="field">
+                <label for="speedDistance">Afstand (km) <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="speedDistance" type="number" min="0.01" step="0.01" value="" required autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="speedDuration">Duur <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="speedDuration" type="text" pattern="\d+[:.][0-5]\d([:.][0-5]\d)?" title="Uren:minuten met : of ., eventueel met seconden (bijvoorbeeld 3:04, 3.04 of 3:04:04)" value="" required autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="speedKmh">Snelheid (km/u) <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="speedKmh" type="number" step="0.01" value="" readonly aria-required="true" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="row two">
+              <div class="field">
+                <label for="speedHr">Gem. HR</label>
+                <input id="speedHr" type="number" value="" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="speedCadence">Cadans</label>
+                <input id="speedCadence" type="text" value="" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="row two">
+              <div class="field">
+                <label for="speedShoes">Schoenen</label>
+                <input id="speedShoes" type="text" value="" placeholder="Adidas Terrex / Bellavista" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="speedNote">Opmerking</label>
+                <input id="speedNote" type="text" value="" placeholder="Absolute snelheidsrecord / rustig en constant / laatste km bellend" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap: 12px; margin-top: 8px; align-items: center; flex-wrap: wrap;">
+            <button id="save-log-btn" class="btn" type="button">Opslaan</button>
+            <button id="reset-form-btn" class="btn btn-secondary" type="button">Reset velden</button>
+            <button id="cancel-edit-btn" class="btn btn-secondary" type="button" style="display: none;">Annuleren</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="section-title">Overzicht van alle wandelingen</h2>
+          <p class="muted-note" style="margin-top: -8px; margin-bottom: 18px;">Bestaande logs ophalen en bekijken.</p>
+
+          <div class="switch" data-tabs="overview">
+            <button class="active" type="button" data-tab="regular-overview">Regulier</button>
+            <button type="button" data-tab="speed-overview">Speed</button>
+          </div>
+
+          <div id="regular-overview" class="tab-panel active">
+            <div class="stats">
+              <div class="stat">
+                <span class="label">Totaal</span>
+                <span id="regular-stat-total" class="value">0</span>
+              </div>
+              <div class="stat">
+                <span class="label">Afstand</span>
+                <span id="regular-stat-distance" class="value">0,0 km</span>
+              </div>
+              <div class="stat">
+                <span class="label">Gem. snelheid</span>
+                <span id="regular-stat-average-speed" class="value">—</span>
+              </div>
+              <div class="stat">
+                <span class="label">Beste</span>
+                <span id="regular-stat-best-speed" class="value">—</span>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table>
+                <thead>
+                <tr>
+                  <th>Nr.</th>
+                  <th>Datum</th>
+                  <th>Route</th>
+                  <th>Afstand</th>
+                  <th>Duur</th>
+                  <th>Km/u</th>
+                  <th>Gem. HR</th>
+                  <th>Cadans</th>
+                  <th>Schoenen</th>
+                  <th>Kleding</th>
+                  <th>Voeding vooraf</th>
+                  <th>Voeding tijdens</th>
+                  <th>Voeten / kuiten</th>
+                  <th>Karakter</th>
+                  <th>Opmerking</th>
+                </tr>
+                </thead>
+                <tbody id="regular-overview-body"></tbody>
+              </table>
+            </div>
+            <nav id="regular-pagination" class="pagination" aria-label="Paginering reguliere wandelingen"></nav>
+          </div>
+
+          <div id="speed-overview" class="tab-panel">
+            <div class="stats">
+              <div class="stat">
+                <span class="label">Totaal</span>
+                <span id="speed-stat-total" class="value">0</span>
+              </div>
+              <div class="stat">
+                <span class="label">Afstand</span>
+                <span id="speed-stat-distance" class="value">0,0 km</span>
+              </div>
+              <div class="stat">
+                <span class="label">Gem. snelheid</span>
+                <span id="speed-stat-average-speed" class="value">—</span>
+              </div>
+              <div class="stat">
+                <span class="label">Gem. HR</span>
+                <span id="speed-stat-average-hr" class="value">—</span>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table>
+                <thead>
+                <tr>
+                  <th>Nr.</th>
+                  <th>Datum</th>
+                  <th>Route</th>
+                  <th>Afstand</th>
+                  <th>Duur</th>
+                  <th>Km/u</th>
+                  <th>Gem. HR</th>
+                  <th>Cadans</th>
+                  <th>Schoenen</th>
+                  <th>Opmerking</th>
+                </tr>
+                </thead>
+                <tbody id="speed-overview-body"></tbody>
+              </table>
+            </div>
+            <nav id="speed-pagination" class="pagination" aria-label="Paginering speedwalks"></nav>
+          </div>
+
+          <p class="muted-note" style="margin-top: 14px; margin-bottom: 0;">
+            Twee datasets apart: reguliere wandellogs voor afstand, duur en beleving; speedwalks voor snelheid en efficiëntie.
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="app.js?v=20261108-modules-2"></script>
+  </body>
+</html>
