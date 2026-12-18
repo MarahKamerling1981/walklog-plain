@@ -5,6 +5,20 @@ export class TabController {
   }
 
   bindAll() {
+    document.querySelectorAll('[data-walk-type-switch]').forEach((group) => {
+      const buttons = group.querySelectorAll('[data-walk-type]');
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          buttons.forEach((tab) => tab.classList.toggle('active', tab === button));
+          const typeField = document.getElementById('type');
+          if (typeField) {
+            typeField.value = button.dataset.walkType;
+            typeField.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        });
+      });
+    });
+
     document.querySelectorAll('[data-tabs]').forEach((group) => {
       const buttons = group.querySelectorAll('button');
       const tabs = group.closest('.panel')?.querySelectorAll('.tab-panel') || [];

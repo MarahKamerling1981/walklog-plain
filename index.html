@@ -3,8 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2d6cdf" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <title>Wandel Log</title>
-    <link rel="stylesheet" href="styles.css?v=20261108-sticky-columns-3" />
+    <link rel="stylesheet" href="styles.css?v=20261122-walk-type-tabs-3" />
   </head>
   <body>
     <div class="container">
@@ -16,16 +20,70 @@
       </div>
 
       <div class="layout">
+        <section id="dashboard-panel" class="panel dashboard-panel">
+          <div class="dashboard-heading">
+            <div>
+              <h2 class="section-title">Dashboard</h2>
+              <p class="muted-note" style="margin-top: -8px;">Overzicht van afstand, tempo en activiteit.</p>
+            </div>
+            <div class="filter-field dashboard-year">
+              <label for="dashboard-year">Jaar</label>
+              <select id="dashboard-year" autocomplete="off"></select>
+            </div>
+          </div>
+
+          <div class="dashboard-cards">
+            <div class="dashboard-card">
+              <span>Afstand dit jaar</span>
+              <strong id="dashboard-year-distance">0,0 km</strong>
+              <small id="dashboard-year-count">0 wandelingen</small>
+            </div>
+            <div class="dashboard-card">
+              <span>Gemiddelde snelheid</span>
+              <strong id="dashboard-average-speed">—</strong>
+              <small>Alle wandeltypes</small>
+            </div>
+            <div class="dashboard-card">
+              <span>Langste wandeling</span>
+              <strong id="dashboard-longest-distance">—</strong>
+              <small id="dashboard-longest-route">—</small>
+            </div>
+            <div class="dashboard-card">
+              <span>Beste maand</span>
+              <strong id="dashboard-best-month">—</strong>
+              <small id="dashboard-best-month-distance">—</small>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="dashboard-chart-card">
+              <h3>Afstand per maand</h3>
+              <div id="dashboard-month-chart" class="month-chart" aria-label="Afstand per maand"></div>
+            </article>
+            <article class="dashboard-chart-card">
+              <h3>Gemiddelde snelheid</h3>
+              <div id="dashboard-speed-trend" class="speed-trend" aria-label="Gemiddelde snelheid per maand"></div>
+            </article>
+          </div>
+        </section>
+
+        <nav class="switch walk-type-tabs" aria-label="Wandeltype" data-walk-type-switch>
+          <button class="active" type="button" data-walk-type="regular">Regulier</button>
+          <button type="button" data-walk-type="speed">Speedwalk</button>
+          <button type="button" data-walk-type="stroll">Ommetje</button>
+        </nav>
+
         <section id="entry-form-panel" class="panel">
           <h2 class="section-title">Nieuwe wandeling toevoegen</h2>
           <p class="muted-note" style="margin-top: -8px; margin-bottom: 18px;">Nieuwe wandeldata vastleggen en opslaan.</p>
 
-          <div class="field">
+          <div class="field type-field">
             <label for="type">Type</label>
             <select id="type" autocomplete="off">
               <option value="">Kies type</option>
               <option value="regular">Reguliere wandeling</option>
               <option value="speed">Speedwalk</option>
+              <option value="stroll">Ommetje</option>
             </select>
           </div>
 
@@ -161,6 +219,30 @@
             </div>
           </div>
 
+          <div id="stroll-form" class="tab-panel">
+            <p class="notice" role="note">Let op: bij ommetjes tellen alleen de kilometers mee in het overzicht.</p>
+            <div class="row two">
+              <div class="field">
+                <label for="strollDate">Datum <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="strollDate" type="text" inputmode="numeric" maxlength="10" pattern="\d{2}/\d{2}/\d{4}" placeholder="DD/MM/JJJJ" required autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="strollRoute">Plaats <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="strollRoute" type="text" placeholder="Bijv. Rondje park" required autocomplete="off" />
+              </div>
+            </div>
+            <div class="row two">
+              <div class="field">
+                <label for="strollDistance">Afstand (km) <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="strollDistance" type="number" min="0.01" step="0.01" required autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="strollDuration">Tijd <span class="required-marker" aria-label="verplicht">*</span></label>
+                <input id="strollDuration" type="text" placeholder="Bijv. 0:25" required autocomplete="off" />
+              </div>
+            </div>
+          </div>
+
           <div style="display:flex; gap: 12px; margin-top: 8px; align-items: center; flex-wrap: wrap;">
             <button id="save-log-btn" class="btn" type="button">Opslaan</button>
             <button id="reset-form-btn" class="btn btn-secondary" type="button">Reset velden</button>
@@ -168,14 +250,39 @@
           </div>
         </section>
 
-        <section class="panel">
+        <section id="overview-panel" class="panel">
           <h2 class="section-title">Overzicht van alle wandelingen</h2>
           <p class="muted-note" style="margin-top: -8px; margin-bottom: 18px;">Bestaande logs ophalen en bekijken.</p>
 
-          <div class="switch" data-tabs="overview">
+          <div class="switch overview-tabs" data-tabs="overview">
             <button class="active" type="button" data-tab="regular-overview">Regulier</button>
-            <button type="button" data-tab="speed-overview">Speed</button>
+            <button type="button" data-tab="speed-overview">Speedwalk</button>
+            <button type="button" data-tab="stroll-overview">Ommetje</button>
           </div>
+          <div class="export-actions">
+            <button id="export-csv-btn" class="btn btn-secondary" type="button">Exporteren naar CSV</button>
+          </div>
+
+          <div class="filter-bar" aria-label="Filters voor wandelingen">
+            <div class="filter-field filter-search">
+              <label for="walk-search">Zoeken</label>
+              <input id="walk-search" type="search" placeholder="Route, schoenen, opmerkingen..." autocomplete="off" />
+            </div>
+            <div class="filter-field">
+              <label for="date-from">Datum vanaf</label>
+              <input id="date-from" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/JJJJ" autocomplete="off" />
+            </div>
+            <div class="filter-field">
+              <label for="date-to">Datum tot</label>
+              <input id="date-to" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/JJJJ" autocomplete="off" />
+            </div>
+            <div class="filter-field">
+              <label for="minimum-distance">Min. afstand (km)</label>
+              <input id="minimum-distance" type="number" min="0" step="0.1" placeholder="Bijv. 15" />
+            </div>
+            <button id="reset-filters" class="btn btn-secondary filter-reset" type="button">Filters wissen</button>
+          </div>
+          <p id="filter-result-count" class="muted-note filter-result-count" aria-live="polite"></p>
 
           <div id="regular-overview" class="tab-panel active">
             <div class="stats">
@@ -221,6 +328,7 @@
                 <tbody id="regular-overview-body"></tbody>
               </table>
             </div>
+            <div id="regular-mobile-list" class="mobile-entry-list" aria-label="Reguliere wandelingen"></div>
             <nav id="regular-pagination" class="pagination" aria-label="Paginering reguliere wandelingen"></nav>
           </div>
 
@@ -263,16 +371,49 @@
                 <tbody id="speed-overview-body"></tbody>
               </table>
             </div>
+            <div id="speed-mobile-list" class="mobile-entry-list" aria-label="Speedwalks"></div>
             <nav id="speed-pagination" class="pagination" aria-label="Paginering speedwalks"></nav>
           </div>
 
+          <div id="stroll-overview" class="tab-panel">
+            <div class="stats">
+              <div class="stat"><span class="label">Totaal</span><span id="stroll-stat-total" class="value">0</span></div>
+              <div class="stat"><span class="label">Afstand</span><span id="stroll-stat-distance" class="value">0,0 km</span></div>
+              <div class="stat"><span class="label">Tijd</span><span id="stroll-stat-duration" class="value">—</span></div>
+              <div class="stat"><span class="label">Laatste plaats</span><span id="stroll-stat-last" class="value">—</span></div>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Nr.</th><th>Afstand</th><th>Tijd</th><th>Datum</th><th>Plaats</th><th>Km/u</th></tr></thead>
+                <tbody id="stroll-overview-body"></tbody>
+              </table>
+            </div>
+            <div id="stroll-mobile-list" class="mobile-entry-list" aria-label="Ommetjes"></div>
+            <nav id="stroll-pagination" class="pagination" aria-label="Paginering ommetjes"></nav>
+          </div>
+
           <p class="muted-note" style="margin-top: 14px; margin-bottom: 0;">
-            Twee datasets apart: reguliere wandellogs voor afstand, duur en beleving; speedwalks voor snelheid en efficiëntie.
+            Reguliere wandelingen, speedwalks en ommetjes worden apart bijgehouden.
           </p>
         </section>
       </div>
     </div>
 
-    <script type="module" src="app.js?v=20261108-modules-2"></script>
+    <nav class="mobile-nav" aria-label="Mobiele navigatie">
+      <button type="button" data-mobile-target="entry-form-panel">
+        <span aria-hidden="true">+</span>
+        <small>Toevoegen</small>
+      </button>
+      <button type="button" data-mobile-target="overview-panel">
+        <span aria-hidden="true">≡</span>
+        <small>Overzicht</small>
+      </button>
+      <button type="button" data-mobile-filter>
+        <span aria-hidden="true">⌕</span>
+        <small>Filters</small>
+      </button>
+    </nav>
+
+    <script type="module" src="app.js?v=20261122-ommetje-total-duration-1"></script>
   </body>
 </html>

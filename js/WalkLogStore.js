@@ -5,6 +5,7 @@ export class WalkLogStore {
   constructor() {
     this.regular = [];
     this.speed = [];
+    this.stroll = [];
 
     // Gebruik opgeslagen records alleen wanneer de structuur en versie actueel zijn.
     const savedData = this.loadFromStorage();
@@ -16,6 +17,7 @@ export class WalkLogStore {
     if (savedData && Array.isArray(savedData.regular) && Array.isArray(savedData.speed) && !hasLegacyStructure && hasCurrentVersion && hasCurrentFields) {
       this.regular = savedData.regular.map((entry) => this.normalizeEntry(entry, 'regular'));
       this.speed = savedData.speed.map((entry) => this.normalizeEntry(entry, 'speed'));
+      this.stroll = (savedData.stroll || []).map((entry) => this.normalizeEntry(entry, 'stroll'));
       this.persist();
       return;
     }
@@ -450,6 +452,7 @@ export class WalkLogStore {
         version: 'master-2026-11',
         regular: this.sortEntries(this.regular).map((entry) => ({ ...entry })),
         speed: this.sortEntries(this.speed).map((entry) => ({ ...entry })),
+        stroll: this.sortEntries(this.stroll).map((entry) => ({ ...entry })),
       };
       localStorage.setItem('walklog-store-v1', JSON.stringify(payload));
     } catch (error) {
@@ -457,47 +460,115 @@ export class WalkLogStore {
     }
   }
 
+  getPayload() {
+    return {
+      version: 'master-2026-11',
+      regular: this.sortEntries(this.regular).map((entry) => ({ ...entry })),
+      speed: this.sortEntries(this.speed).map((entry) => ({ ...entry })),
+      stroll: this.sortEntries(this.stroll).map((entry) => ({ ...entry })),
+    };
+  }
+
+  async syncToServer() {
+    try {
+      await fetch('/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.getPayload()),
+      });
+    } catch (error) {
+      console.warn('Could not sync walklog data to the shared server:', error);
+    }
+  }
+
+  async initializeSharedData() {
+    try {
+      const response = await fetch('/api/data', { cache: 'no-store' });
+      if (response.ok) {
+        const payload = await response.json();
+        if (Array.isArray(payload.regular) && Array.isArray(payload.speed)) {
+          this.regular = payload.regular.map((entry) => this.normalizeEntry(entry, 'regular'));
+          this.speed = payload.speed.map((entry) => this.normalizeEntry(entry, 'speed'));
+          this.stroll = (payload.stroll || []).map((entry) => this.normalizeEntry(entry, 'stroll'));
+          this.persist();
+        }
+      } else {
+        await this.syncToServer();
+      }
+    } catch (error) {
+      console.warn('Shared data could not be loaded:', error);
+    }
+
+    if (this.sharedRefreshTimer) clearInterval(this.sharedRefreshTimer);
+    this.sharedRefreshTimer = setInterval(() => {
+      this.refreshFromServer();
+    }, 5000);
+  }
+
+  async refreshFromServer() {
+    try {
+      const response = await fetch('/api/data', { cache: 'no-store' });
+      if (!response.ok) return;
+      const payload = await response.json();
+      if (!Array.isArray(payload.regular) || !Array.isArray(payload.speed)) return;
+      this.regular = payload.regular.map((entry) => this.normalizeEntry(entry, 'regular'));
+      this.speed = payload.speed.map((entry) => this.normalizeEntry(entry, 'speed'));
+      this.stroll = (payload.stroll || []).map((entry) => this.normalizeEntry(entry, 'stroll'));
+      this.persist();
+      window.dispatchEvent(new CustomEvent('walklog-data-refreshed'));
+    } catch (error) {
+      console.warn('Could not refresh shared walklog data:', error);
+    }
+  }
+
   addEntry(type, entry) {
-    const collection = type === 'speed' ? this.speed : this.regular;
+    const collection = type === 'speed' ? this.speed : type === 'stroll' ? this.stroll : this.regular;
     collection.unshift(entry);
     if (type === 'speed') {
       this.speed = this.sortEntries(this.speed);
+    } else if (type === 'stroll') {
+      this.stroll = this.sortEntries(this.stroll);
     } else {
       this.regular = this.sortEntries(this.regular);
     }
     this.persist();
+    this.syncToServer();
   }
 
   deleteEntry(type, id) {
-    const collection = type === 'speed' ? this.speed : this.regular;
+    const collection = type === 'speed' ? this.speed : type === 'stroll' ? this.stroll : this.regular;
     const index = collection.findIndex((entry) => entry.id === id);
     if (index !== -1) {
       collection.splice(index, 1);
       this.persist();
+      this.syncToServer();
     }
   }
 
   updateEntry(type, id, updatedEntry) {
-    const collection = type === 'speed' ? this.speed : this.regular;
+    const collection = type === 'speed' ? this.speed : type === 'stroll' ? this.stroll : this.regular;
     const index = collection.findIndex((entry) => entry.id === id);
     if (index !== -1) {
       collection[index] = { ...updatedEntry, id };
       if (type === 'speed') {
         this.speed = this.sortEntries(this.speed);
+      } else if (type === 'stroll') {
+        this.stroll = this.sortEntries(this.stroll);
       } else {
         this.regular = this.sortEntries(this.regular);
       }
       this.persist();
+      this.syncToServer();
     }
   }
 
   getEntryById(type, id) {
-    const collection = type === 'speed' ? this.speed : this.regular;
+    const collection = type === 'speed' ? this.speed : type === 'stroll' ? this.stroll : this.regular;
     return collection.find((entry) => entry.id === id) || null;
   }
 
   getEntries(type) {
-    const collection = type === 'speed' ? this.speed : this.regular;
+    const collection = type === 'speed' ? this.speed : type === 'stroll' ? this.stroll : this.regular;
     return this.sortEntries(collection);
   }
 }

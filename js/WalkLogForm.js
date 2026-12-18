@@ -34,6 +34,11 @@ export class WalkLogForm {
       const [, year, month, day] = isoMatch;
       return `${day}/${month}/${year}`;
     }
+    const compactMatch = dateValue.match(/^(\d{2})(\d{2})(\d{4})$/);
+    if (compactMatch) {
+      const [, day, month, year] = compactMatch;
+      return `${day}/${month}/${year}`;
+    }
     const match = dateValue.match(/^(\d{2})[/-](\d{2})[/-](\d{4})$/);
     if (match) {
       const [, day, month, year] = match;
@@ -65,7 +70,7 @@ export class WalkLogForm {
   }
 
   bindDateInputFormatting() {
-    ['date', 'speedDate'].forEach((id) => {
+    ['date', 'speedDate', 'strollDate'].forEach((id) => {
       document.getElementById(id)?.addEventListener('input', (event) => {
         this.formatDateInput(event.currentTarget);
       });
@@ -127,7 +132,7 @@ export class WalkLogForm {
     const fieldIds = [
       'date', 'route', 'distance', 'duration', 'speed', 'avgHr', 'maxHr', 'cadence',
       'clothing', 'foodBefore', 'foodDuring', 'shoes', 'feet', 'character', 'notes', 'speedDate', 'speedRoute', 'speedDistance',
-      'speedDuration', 'speedKmh', 'speedHr', 'speedCadence',
+      'speedDuration', 'speedKmh', 'speedHr', 'speedCadence', 'strollDate', 'strollRoute', 'strollDistance', 'strollDuration',
       'speedShoes', 'speedNote', 'type', 'speedType'
     ];
 
@@ -144,12 +149,13 @@ export class WalkLogForm {
     });
   }
 
-  resetForm() {
+  resetForm(type = '') {
     this.isEditing = false;
     this.currentEditId = null;
-    this.currentType = '';
+    this.currentType = type;
     this.clearFormFields();
-    this.showForm('');
+    this.setField('type', type);
+    this.showForm(type);
     const cancelButton = document.getElementById('cancel-edit-btn');
     if (cancelButton) {
       cancelButton.style.display = 'none';
@@ -157,14 +163,32 @@ export class WalkLogForm {
     this.updateSaveButton();
   }
 
+  setActiveType(type) {
+    if (type !== 'regular' && type !== 'speed' && type !== 'stroll') return;
+    this.currentType = type;
+    this.setField('type', type);
+    this.showForm(type);
+    this.showOverview(type);
+    document.querySelectorAll('[data-walk-type]').forEach((button) => {
+      button.classList.toggle('active', button.dataset.walkType === type);
+    });
+  }
+
   showForm(type) {
     document.getElementById('regular-form')?.classList.toggle('active', type === 'regular');
     document.getElementById('speed-form')?.classList.toggle('active', type === 'speed');
+    document.getElementById('stroll-form')?.classList.toggle('active', type === 'stroll');
+  }
+
+  showOverview(type) {
+    if (type !== 'regular' && type !== 'speed' && type !== 'stroll') return;
+    const overviewTab = document.querySelector(`[data-tabs="overview"] button[data-tab="${type}-overview"]`);
+    overviewTab?.click();
   }
 
   focusEditForm(type) {
     document.getElementById('entry-form-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    const dateId = type === 'speed' ? 'speedDate' : 'date';
+    const dateId = type === 'speed' ? 'speedDate' : type === 'stroll' ? 'strollDate' : 'date';
     document.getElementById(dateId)?.focus({ preventScroll: true });
   }
 
@@ -172,6 +196,7 @@ export class WalkLogForm {
     document.getElementById('type')?.addEventListener('change', (event) => {
       this.currentType = event.currentTarget.value;
       this.showForm(this.currentType);
+      this.showOverview(this.currentType);
     });
   }
 
@@ -184,8 +209,7 @@ export class WalkLogForm {
     const cancelButton = document.getElementById('cancel-edit-btn');
     if (saveButton) saveButton.textContent = 'Bijwerken';
     if (cancelButton) cancelButton.style.display = 'inline-flex';
-    this.setField('type', type);
-    this.showForm(type);
+    this.setActiveType(type);
 
     if (type === 'speed') {
       this.setField('speedDate', this.formatDateForInput(entry.date));
@@ -197,6 +221,15 @@ export class WalkLogForm {
       this.setField('speedCadence', entry.cadence || '');
       this.setField('speedShoes', entry.shoes || '');
       this.setField('speedNote', entry.note || '');
+      this.focusEditForm(type);
+      return;
+    }
+
+    if (type === 'stroll') {
+      this.setField('strollDate', this.formatDateForInput(entry.date));
+      this.setField('strollRoute', entry.route || '');
+      this.setField('strollDistance', entry.distance || '');
+      this.setField('strollDuration', entry.duration || '');
       this.focusEditForm(type);
       return;
     }
@@ -258,6 +291,18 @@ export class WalkLogForm {
     });
   }
 
+  collectStrollEntry() {
+    return new WalkLogEntry({
+      id: this.currentEditId || undefined,
+      date: this.readField('strollDate'),
+      route: this.readField('strollRoute'),
+      distance: this.readField('strollDistance'),
+      duration: this.readField('strollDuration'),
+      speed: 0,
+      type: 'stroll',
+    });
+  }
+
   bindSpeedAutoCalculation() {
     const regularDistance = document.getElementById('distance');
     const regularDuration = document.getElementById('duration');
@@ -314,13 +359,26 @@ export class WalkLogForm {
   bindSaveButton() {
     document.getElementById('save-log-btn')?.addEventListener('click', () => {
       const type = this.readField('type');
-      if (type !== 'regular' && type !== 'speed') {
+      if (type !== 'regular' && type !== 'speed' && type !== 'stroll') {
         return;
       }
-      if (!this.validateRequiredFields(type)) {
+      if (type === 'stroll') {
+        const strollDate = document.getElementById('strollDate');
+        const strollRoute = document.getElementById('strollRoute');
+        const strollDistance = document.getElementById('strollDistance');
+        const strollDuration = document.getElementById('strollDuration');
+        if (!strollDate?.reportValidity() || !strollRoute?.reportValidity()
+          || !strollDistance?.reportValidity() || !strollDuration?.reportValidity()) {
+          return;
+        }
+      } else if (!this.validateRequiredFields(type)) {
         return;
       }
-      const entry = type === 'speed' ? this.collectSpeedEntry() : this.collectRegularEntry();
+      const entry = type === 'speed'
+        ? this.collectSpeedEntry()
+        : type === 'stroll'
+          ? this.collectStrollEntry()
+          : this.collectRegularEntry();
 
       if (!entry.route || entry.route === 'Onbekend') {
         return;
@@ -334,23 +392,20 @@ export class WalkLogForm {
 
       this.overview.currentPages[type] = 0;
       this.overview.render();
-      this.resetForm();
-      const overviewTab = document.querySelector(`[data-tabs="overview"] button[data-tab="${type}-overview"]`);
-      if (overviewTab) {
-        overviewTab.click();
-      }
+      this.resetForm(type);
+      this.showOverview(type);
     });
   }
 
   bindCancelButton() {
     document.getElementById('cancel-edit-btn')?.addEventListener('click', () => {
-      this.resetForm();
+      this.resetForm(this.currentType);
     });
   }
 
   bindResetButton() {
     document.getElementById('reset-form-btn')?.addEventListener('click', () => {
-      this.resetForm();
+      this.resetForm(this.currentType);
     });
   }
 }

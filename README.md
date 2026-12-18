@@ -26,16 +26,12 @@ De store gebruikt browseropslag onder de sleutel `walklog-store-v1`. Als die act
 
 ## Lokaal starten
 
-Open de projectmap in een terminal en start een statische server, bijvoorbeeld:
+Op Windows kun je dubbelklikken op `Wandel-Log starten.bat`. Het startbestand start de lokale server op de achtergrond en opent de app in je browser.
+
+Node.js moet beschikbaar zijn via `PATH`. Als je liever handmatig start, open dan de projectmap in een terminal en gebruik bijvoorbeeld:
 
 ```powershell
-python -m http.server 8000
+node server.cjs
 ```
 
-Open daarna `http://localhost:8000`. ES-modules vereisen dat de app via HTTP wordt geopend en werken niet betrouwbaar via `file://`.
-
-Als `python` niet op PATH staat op Windows, gebruik dan het volledige pad naar je Python-installatie, bijvoorbeeld:
-
-```powershell
-& "$env:LOCALAPPDATA\Programs\Python\Python314\python.exe" -m http.server 8000
-```
+Open daarna `http://127.0.0.1:8000`. ES-modules vereisen dat de app via HTTP wordt geopend en werken niet betrouwbaar via `file://`.

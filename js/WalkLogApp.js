@@ -1,5 +1,5 @@
-import { WalkLogForm } from './WalkLogForm.js?regular-no-zones-1';
-import { WalkLogOverview } from './WalkLogOverview.js?v=numbering-2';
+import { WalkLogForm } from './WalkLogForm.js?ommetje-date-normalization-2';
+import { WalkLogOverview } from './WalkLogOverview.js?v=ommetje-total-duration-1';
 import { WalkLogStore } from './WalkLogStore.js?regular-no-zones-1';
 import { TabController } from './TabController.js';
 
@@ -12,10 +12,15 @@ export class WalkLogApp {
     this.overview.setForm(this.form);
     this.tabs = new TabController();
     this.initialize();
+    window.addEventListener('walklog-data-refreshed', () => {
+      this.overview.render();
+    });
   }
 
-  initialize() {
+  async initialize() {
+    await this.store.initializeSharedData();
     this.overview.render();
     this.form.resetForm();
+    this.form.setActiveType('regular');
   }
 }
